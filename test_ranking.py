@@ -28,7 +28,7 @@ class TestStorage:
                     self.index[term] = {"term": term, "postings": []}
                 self.index[term]["postings"].append({"docId": doc_id, "tf": tf})
 
-        # Calculate full document norms using the lecture formula.
+        # Calculate full document norms using formulas from class.
         N = len(self.documents)
         for entry in self.index.values():
             idf = math.log10(N / len(entry["postings"]))
