@@ -1,6 +1,7 @@
 import string
 import math
 from pymongo import MongoClient
+from transformer import extract_faculty_content, tokenize_and_normalize
 
 class Storage:
     def __init__(self, restart=False):
@@ -22,19 +23,7 @@ class Storage:
     # SPECIFICATION: receives a text and returns the frequency of each term
     #-------------------------------------------------------------------------
     def get_term_frequencies(self, text):
-        # TODO: Text normalization (lowercase and punctuation removal) may be removed
-        # since text transformation would occur upstream
-
-        # Converting text to lowercase
-        lowercase_text = text.lower()
-
-        # Removing punctuation
-        unpunctuated_text = lowercase_text.translate(str.maketrans("", "", string.punctuation))
-
-        # Splitting the text into terms
-        terms = unpunctuated_text.split()
-
-        # Returning the term frequencies
+        terms = tokenize_and_normalize(text)
         res = {}
         for term in terms:
             res[term] = res.get(term, 0) + 1
@@ -63,7 +52,7 @@ class Storage:
             # Adding a posting if the term already exists
             self.inverted_index.update_one(
                 { "_id": term_document["_id"] },
-                { "$push": { 
+                { "$push": {
                     "postings": {
                         "docId": docId,
                         "tf": tf
@@ -76,25 +65,17 @@ class Storage:
     # SPECIFICATION: inserts a document and updates the inverted index
     #-------------------------------------------------------------------------
     def __insert_document(self, document):
-        # TODO: We need to apply text transformation before adding it to the index
-        # I will likely need a helper method from Josiah here where I pass the html
-        transformed_text = document["html"]
+        raw_html = document.get("html", document.get("content", ""))
+        clean_content = extract_faculty_content(raw_html)
 
-        # Overwrite 
-        document["content"] = document["html"]
+        document["content"] = clean_content
         document.pop("html", None)
 
-        # Inserting the document into the documents collection
         self.documents.insert_one(document)
         docId = document["_id"]
 
-        # Obtaining the term frequencies
-        term_frequencies = list(self.get_term_frequencies(transformed_text).items())
-
-        # Updating the inverted index
-        for term_and_frequency in term_frequencies:
-            term = term_and_frequency[0]
-            frequency = term_and_frequency[1]
+        term_frequencies = self.get_term_frequencies(clean_content).items()
+        for term, frequency in term_frequencies:
             self.__add_posting(term, docId, frequency)
 
     #-------------------------------------------------------------------------
@@ -132,22 +113,18 @@ class Storage:
         for entry in self.inverted_index.find({}):
             idf[entry["term"]] = math.log(N / len(entry["postings"]))
 
-        documents = self.documents.find({})
+        documents = list(self.documents.find({}))
         for document in documents:
-            # TODO: Transform
-            transformed_text = document["content"]
-            term_frequencies = self.get_term_frequencies(transformed_text)
+            content_text = document.get("content", "")
+            term_frequencies = self.get_term_frequencies(content_text)
 
-            norm = 0
+            norm = 0.0
             for term, frequency in term_frequencies.items():
-                norm += ((1 + math.log(frequency)) * idf[term]) ** 2
+                term_idf = idf.get(term, 0.0)
+                norm += ((1 + math.log(frequency)) * term_idf) ** 2
 
             norm = math.sqrt(norm)
-            self.documents.update_one({ "_id": document["_id"] }, { "$set": { "norm": norm }})
-
-storage = Storage(restart=True)
-storage.store_page("example_url", "John Doe", "John Doe loves beyblade")
-storage.store_page("example_url", "Jane Doe", "Jane Doe loves pokemon cards")
-storage.calculate_doc_norms()
-
-print(storage.get_documents())
+            self.documents.update_one(
+                {"_id": document["_id"]},
+                {"$set": {"norm": norm}},
+            )
