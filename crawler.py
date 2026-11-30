@@ -104,6 +104,9 @@ def extractLinks(html, start_url):
         # skip over '#' links and empty hrefs
         if not link or link.startswith('#'):
             continue
+        # remove trailing '/'
+        if link[-1] == '/':
+            link = link[:-1]
         # fix links with a single starting slash (https:/www...)
         link = re.sub(r"^(https?):/(?!/)", r"\1://", link)
         # check if link is relative
