@@ -3,6 +3,12 @@ const searchBtn = document.getElementById("searchBtn")
 const resultCount = document.getElementById("resultCount")
 const resultList = document.getElementById("resultList")
 const queryInput = document.getElementById("queryInput")
+const previousPageBtn = document.getElementById("previousPageBtn")
+const pageIndicator = document.getElementById("pageIndicator")
+const nextPageBtn = document.getElementById("nextPageBtn")
+const pageSize = 5
+let currentQuery = ""
+let currentPage = 1
 
 async function crawl() {
     crawlBtn.textContent = "Crawling...";
@@ -22,12 +28,25 @@ async function crawl() {
     }
 }
 
-async function search(query) {
+async function search(query, page = 1) {
     searchBtn.textContent = "Searching...";
+    searchBtn.disabled = true
+    previousPageBtn.disabled = true
+    nextPageBtn.disabled = true
     try {
-        const res = await fetch(`http://127.0.0.1:5000/api/search?query=${query}`)
+        const params = new URLSearchParams({ query, page: String(page) })
+        const res = await fetch(`http://127.0.0.1:5000/api/search?${params}`)
+        if (!res.ok) {
+            throw new Error()
+        }
         const data = await res.json()
-        updateResults(data)
+        if (page > currentPage && data.length === 0) {
+            previousPageBtn.disabled = currentPage <= 1
+            return
+        }
+        currentQuery = query
+        currentPage = page
+        updateResults(data, page)
     }
     catch(err) {
         updateResults([])
@@ -35,18 +54,18 @@ async function search(query) {
     }
     finally {
         searchBtn.textContent = "Search"
+        searchBtn.disabled = false
     }
 }
 
-function updateResults(results) {
+function updateResults(results, page = currentPage) {
     const resultElements = results.map((result, i) => {
-        console.log(result)
         const li = document.createElement("li")
 
         const div = document.createElement("div")
         const a = document.createElement("a")
         a.href=result.url
-        a.textContent=`${i + 1} ${result.facultyName}`
+        a.textContent=`${(page - 1) * pageSize + i + 1} ${result.facultyName}`
         a.className="professor"
         div.append(a)
         li.append(div)
@@ -64,6 +83,9 @@ function updateResults(results) {
 
     resultCount.textContent = `${results.length} results`
     resultList.append(...resultElements)
+    previousPageBtn.disabled = page <= 1
+    nextPageBtn.disabled = results.length < pageSize
+    pageIndicator.textContent = page
 }
 
 crawlBtn.addEventListener("click", () => {
@@ -71,5 +93,11 @@ crawlBtn.addEventListener("click", () => {
 })
 searchBtn.addEventListener("click", () => {
     const query = queryInput.value;
-    search(query)
+    search(query, 1)
+})
+previousPageBtn.addEventListener("click", () => {
+    search(currentQuery, currentPage - 1)
+})
+nextPageBtn.addEventListener("click", () => {
+    search(currentQuery, currentPage + 1)
 })

@@ -30,8 +30,16 @@ def search():
     query = request.args.get('query')
     if query is None:
         return None
+
+    try:
+        page = int(request.args.get('page', '1'))
+    except ValueError:
+        return jsonify({"error": "Page must be a positive integer."}), 400
+    if page < 1:
+        return jsonify({"error": "Page must be a positive integer."}), 400
+
     storage = Storage(restart=False)
-    results = rank_search(storage, query)
+    results = rank_search(storage, query, page)
     # Jsonify doesn't automatically serialize ObjectId
     for i in range(len(results)):
         results[i]["docId"] = str(results[i]["docId"])

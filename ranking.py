@@ -89,6 +89,7 @@ def search(storage, query, page=1):
         raise ValueError("Page number must be at least 1.")
 
     results = rank_documents(storage, query)
+    print(results)
     start = (page - 1) * 5
     page_results = results[start:start + 5]
 
