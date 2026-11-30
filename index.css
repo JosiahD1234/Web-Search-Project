@@ -1,5 +1,5 @@
 body {
-    overflow-y: hidden;
+    overflow: hidden;
 }
 section {
     display: flex;
@@ -13,6 +13,7 @@ header {
     display: flex;
     flex-direction: column;
     margin-top: 20%;
+    padding: 20px;
 }
 nav {
     display: flex;
@@ -25,6 +26,12 @@ nav {
 nav > div {
     display: flex;
     flex-direction: row;
+    flex: 1;
+}
+input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
 }
 .professor {
     font-size: large;
