@@ -51,6 +51,14 @@ input {
     color: white;
     border: none;
 }
+#results {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+}
+#resultCount,
 #resultList {
     display: flex;
     flex-direction: column;
@@ -58,7 +66,18 @@ input {
     align-items: start;
     width: 80%;
     min-width: 320px;
+}
+#resultCount {
+    display: block;
+    text-align: center;
+    color: #037ffc;
+}
+#resultList {
     row-gap: 20px;
+}
+ol {
+    padding-left: 0;
+    margin-left: 0;
 }
 li {
     list-style-type: none;

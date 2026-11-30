@@ -1,5 +1,6 @@
 const crawlBtn = document.getElementById("crawlBtn")
 const searchBtn = document.getElementById("searchBtn")
+const resultCount = document.getElementById("resultCount")
 const resultList = document.getElementById("resultList")
 const queryInput = document.getElementById("queryInput")
 
@@ -61,6 +62,7 @@ function updateResults(results) {
         resultList.removeChild(resultList.firstChild)
     }
 
+    resultCount.textContent = `${results.length} results`
     resultList.append(...resultElements)
 }
 
