@@ -1,4 +1,5 @@
 import math
+from transformer import tokenize_and_normalize
 
 # Calculate the TF-IDF weight of a term
 # Both query and document weights use the same formula.
