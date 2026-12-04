@@ -20,7 +20,7 @@ TARGET_HEADINGS = {
 
 STOP_WORDS = {
     "a", "an", "and", "are", "as", "at", "be", "by", "for", "from",
-    "has", "he", "in", "is", "it", "its", "of", "on", "or", "that",
+    "has", "he", "her", "in", "is", "it", "its", "of", "on", "or", "she", "that",
     "the", "to", "was", "were", "will", "with",
 }
 
@@ -48,7 +48,6 @@ def normalize_heading(text: str) -> str:
 # -------------------------------------------------------------------------
 # FUNCTION: extract_faculty_content
 # SPECIFICATION: extracts searchable faculty profile text from raw HTML,
-#                excluding global page chrome (nav, header, footer, scripts)
 # RETURNS: extracted and cleaned profile text string
 # -------------------------------------------------------------------------
 def extract_faculty_content(html: str) -> str:
@@ -57,7 +56,6 @@ def extract_faculty_content(html: str) -> str:
 
     soup = BeautifulSoup(html, "html.parser")
 
-    # Remove non-content and global template chrome
     for tag in soup(["script", "style", "noscript", "nav", "header", "footer"]):
         tag.decompose()
 
@@ -105,7 +103,7 @@ def strip_plural(token: str) -> str:
 #-------------------------------------------------------------------------
 def tokenize_and_normalize(
     text: str,
-    remove_stop_words: bool = False,
+    remove_stop_words: bool = True,
     custom_stop_words: set[str] | None = None,
     strip_plural_s: bool = True,
 ) -> list[str]:
